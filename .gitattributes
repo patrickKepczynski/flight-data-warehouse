@@ -1,2 +1,8 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# GitHub Linguist. .dax (DAX) and .pq (Power Query) are recognised by extension.
+# .sql is shared by several languages, so set T-SQL explicitly.
+*.sql linguist-language=TSQL
+# Linguist treats docs/ as documentation and leaves it out of language statistics.
+docs/measures.dax -linguist-documentation

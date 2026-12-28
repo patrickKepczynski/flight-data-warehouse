@@ -1,3 +1,6 @@
+// Measure expressions from TabularProjectFlightData/TabularProjectFlightData/Model.bim (table FactFlights).
+// The DEFINE / EVALUATE wrapper is added for running them as a DAX query; it is not part of the model.
+
 DEFINE
     MEASURE 'FactFlights'[MaxArrivalDelayHours] =
         MAX(FactFlights[ArrivalDelay])/60

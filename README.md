@@ -12,7 +12,7 @@
 > [!IMPORTANT]
 > **Project status — completed educational project (2025).** The screenshots show the original populated SSAS model. The archived Visual Studio solutions, ETL packages and semantic model are preserved for technical review. The original databases and CSV files are not included. The archived code has been reviewed statically but not re-executed; see [Reproducing the project](#reproducing-the-project) for known deployment issues.
 
-[SQL tasks](docs/sql-tasks.md) | [DAX measures](docs/measures.dax) | [SSAS model](TabularProjectFlightData/TabularProjectFlightData/Model.bim) | [Svenska](#svenska)
+[SQL code](sql/) | [Power Query M](power-query/) | [DAX measures](docs/measures.dax) | [SSAS model](TabularProjectFlightData/TabularProjectFlightData/Model.bim) | [Svenska](#svenska)
 
 ## Overview
 
@@ -93,7 +93,7 @@ flowchart TD
 | [03 LoadToDW](FlightData_SSIS_Project/FlightData_SSIS_Project/03_LoadToDW.dtsx) | Loads the dimensions, generates a Swedish and English calendar, resolves dimension keys and writes flight facts. | 4 / 17 |
 | **Total** | | **11 / 33** |
 
-The [SQL reference](docs/sql-tasks.md) makes all 33 embedded SQL statements readable directly on GitHub, without opening Visual Studio. The original Swedish code comments are retained.
+The T-SQL from all 33 Execute SQL tasks, plus the lookup queries in the data flow, is extracted into [`sql/`](sql/) for reading directly on GitHub. The [SQL index](docs/sql-tasks.md) links each task to its file. The original Swedish code comments are retained.
 
 ### SSAS Tabular semantic model
 
@@ -141,6 +141,8 @@ This figure is not a standard on-time performance KPI. The original measure excl
 ```text
 flight-data-warehouse/
 ├── README.md
+├── LICENSE
+├── .gitattributes
 ├── .gitignore
 ├── FlightData_SSIS_Project/
 │   ├── FlightData_SSIS_Project.sln
@@ -158,13 +160,30 @@ flight-data-warehouse/
 │       ├── Model.bim
 │       ├── Model.bim.layout
 │       └── TabularProjectFlightData.smproj
+├── sql/                          # T-SQL extracted from the SSIS packages
+│   ├── 01_source_systems/
+│   ├── 02_staging_area/
+│   └── 03_data_warehouse/
+├── power-query/                  # M partitions extracted from Model.bim
+│   ├── DimAirlines.pq
+│   ├── DimAirports.pq
+│   ├── DimDate.pq
+│   ├── DimRoutes.pq
+│   └── FactFlights.pq
 └── docs/
     ├── sql-tasks.md
     ├── measures.dax
+    ├── tech-stack.svg
     └── screenshots/
         ├── model.png
         └── fact-flights.png
 ```
+
+### Extracted source code
+
+The files in `sql/` and `power-query/`, and [`docs/measures.dax`](docs/measures.dax), are copies for convenient inspection. The SSIS packages and `Model.bim` remain the original source: the project does not read the extracted files, so changes to them have no effect on it.
+
+Each file names its source package or model, and SQL blocks also name the SSIS task or lookup component. SQL is grouped by purpose, not execution order, which is set by the SSIS precedence constraints. `GO` separators were added between blocks. The lookup files contain the base queries; SSIS adds the key filters from its parameterised lookup settings. The scripts include destructive `TRUNCATE` statements and the known issues listed under [Reproducing the project](#reproducing-the-project).
 
 ### Explore the implementation
 
@@ -223,7 +242,7 @@ Jag byggde ett datalager för analys av flygförseningar under 2015. Tre CSV-fil
 
 ### Arkitektur och resultat
 
-Se [arkitektur och ETL-paket](#architecture), [SSAS-modellen](#ssas-tabular-semantic-model) och [ursprungligt modellresultat](#model-output-and-engineering-decisions). [SQL-koden](docs/sql-tasks.md) och [DAX-måtten](docs/measures.dax) går att läsa direkt på GitHub.
+Se [arkitektur och ETL-paket](#architecture), [SSAS-modellen](#ssas-tabular-semantic-model) och [ursprungligt modellresultat](#model-output-and-engineering-decisions). [SQL-koden](sql/), [Power Query M-koden](power-query/) och [DAX-måtten](docs/measures.dax) går att läsa direkt på GitHub. Filerna är utdrag för enklare granskning; SSIS-paketen och `Model.bim` är originalkällan.
 
 En viktig lärdom gäller punktlighet: det ursprungliga måttet räknar bara flyg med exakt noll minuters registrerad försening, samtidigt som vissa saknade värden ersätts med noll. Det påverkar tolkningen av måttet. Se [kända avgränsningar och åtgärder före ny installation](#reproducing-the-project).
 
