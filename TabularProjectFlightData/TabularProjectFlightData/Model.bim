@@ -1,0 +1,588 @@
+{
+  "name": "SemanticModel",
+  "compatibilityLevel": 1500,
+  "model": {
+    "culture": "en-US",
+    "dataSources": [
+      {
+        "type": "structured",
+        "name": "SQL/ ;DW",
+        "connectionDetails": {
+          "protocol": "tds",
+          "address": {
+            "server": ".",
+            "database": "DW"
+          },
+          "authentication": null,
+          "query": null
+        },
+        "credential": {
+          "AuthenticationKind": "Windows",
+          "kind": "SQL",
+          "path": ".;DW",
+          "EncryptConnection": false
+        }
+      }
+    ],
+    "tables": [
+      {
+        "name": "DimAirlines",
+        "columns": [
+          {
+            "name": "AirlineID",
+            "dataType": "int64",
+            "sourceColumn": "AirlineID"
+          },
+          {
+            "name": "IATA_CODE",
+            "dataType": "string",
+            "sourceColumn": "IATA_CODE"
+          },
+          {
+            "name": "AIRLINE",
+            "dataType": "string",
+            "sourceColumn": "AIRLINE"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Partition",
+            "dataView": "full",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = #\"SQL/ ;DW\",",
+                "    dbo_DimAirlines = Source{[Schema=\"dbo\",Item=\"DimAirlines\"]}[Data]",
+                "in",
+                "    dbo_DimAirlines"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "DimAirports",
+        "columns": [
+          {
+            "name": "AirportID",
+            "dataType": "int64",
+            "sourceColumn": "AirportID"
+          },
+          {
+            "name": "IATA_CODE",
+            "dataType": "string",
+            "sourceColumn": "IATA_CODE"
+          },
+          {
+            "name": "AIRPORT",
+            "dataType": "string",
+            "sourceColumn": "AIRPORT"
+          },
+          {
+            "name": "CITY",
+            "dataType": "string",
+            "sourceColumn": "CITY"
+          },
+          {
+            "name": "STATE",
+            "dataType": "string",
+            "sourceColumn": "STATE"
+          },
+          {
+            "name": "COUNTRY",
+            "dataType": "string",
+            "sourceColumn": "COUNTRY"
+          },
+          {
+            "name": "LATITUDE",
+            "dataType": "double",
+            "sourceColumn": "LATITUDE"
+          },
+          {
+            "name": "LONGITUDE",
+            "dataType": "double",
+            "sourceColumn": "LONGITUDE"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Partition",
+            "dataView": "full",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = #\"SQL/ ;DW\",",
+                "    dbo_DimAirports = Source{[Schema=\"dbo\",Item=\"DimAirports\"]}[Data]",
+                "in",
+                "    dbo_DimAirports"
+              ]
+            }
+          }
+        ],
+        "hierarchies": [
+          {
+            "name": "AirportHierarchy",
+            "levels": [
+              {
+                "name": "COUNTRY",
+                "ordinal": 0,
+                "column": "COUNTRY"
+              },
+              {
+                "name": "STATE",
+                "ordinal": 1,
+                "column": "STATE"
+              },
+              {
+                "name": "CITY",
+                "ordinal": 2,
+                "column": "CITY"
+              },
+              {
+                "name": "AIRPORT",
+                "ordinal": 3,
+                "column": "AIRPORT"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "DimDate",
+        "columns": [
+          {
+            "name": "DateKey",
+            "dataType": "int64",
+            "sourceColumn": "DateKey"
+          },
+          {
+            "name": "Date",
+            "dataType": "dateTime",
+            "sourceColumn": "Date"
+          },
+          {
+            "name": "FullDate_SWE",
+            "dataType": "string",
+            "sourceColumn": "FullDate_SWE"
+          },
+          {
+            "name": "DayOfWeekName_SWE",
+            "dataType": "string",
+            "sourceColumn": "DayOfWeekName_SWE"
+          },
+          {
+            "name": "DayOfWeekShort_SWE",
+            "dataType": "string",
+            "sourceColumn": "DayOfWeekShort_SWE"
+          },
+          {
+            "name": "MonthName_SWE",
+            "dataType": "string",
+            "sourceColumn": "MonthName_SWE"
+          },
+          {
+            "name": "MonthNameShort_SWE",
+            "dataType": "string",
+            "sourceColumn": "MonthNameShort_SWE"
+          },
+          {
+            "name": "FullDate_EN",
+            "dataType": "string",
+            "sourceColumn": "FullDate_EN"
+          },
+          {
+            "name": "DayOfWeekName_EN",
+            "dataType": "string",
+            "sourceColumn": "DayOfWeekName_EN"
+          },
+          {
+            "name": "MonthName_EN",
+            "dataType": "string",
+            "sourceColumn": "MonthName_EN"
+          },
+          {
+            "name": "DayOfWeekNumber",
+            "dataType": "int64",
+            "sourceColumn": "DayOfWeekNumber"
+          },
+          {
+            "name": "DayNumberInMonth",
+            "dataType": "int64",
+            "sourceColumn": "DayNumberInMonth"
+          },
+          {
+            "name": "DayNumberInYear",
+            "dataType": "int64",
+            "sourceColumn": "DayNumberInYear"
+          },
+          {
+            "name": "Week",
+            "dataType": "int64",
+            "sourceColumn": "Week"
+          },
+          {
+            "name": "MonthNumber",
+            "dataType": "int64",
+            "sourceColumn": "MonthNumber"
+          },
+          {
+            "name": "Year-Month",
+            "dataType": "string",
+            "sourceColumn": "Year-Month"
+          },
+          {
+            "name": "QuarterName",
+            "dataType": "string",
+            "sourceColumn": "QuarterName"
+          },
+          {
+            "name": "QuarterNumber",
+            "dataType": "int64",
+            "sourceColumn": "QuarterNumber"
+          },
+          {
+            "name": "Year-QuarterName",
+            "dataType": "string",
+            "sourceColumn": "Year-QuarterName"
+          },
+          {
+            "name": "Year-QuarterNumber",
+            "dataType": "string",
+            "sourceColumn": "Year-QuarterNumber"
+          },
+          {
+            "name": "Year",
+            "dataType": "int64",
+            "sourceColumn": "Year"
+          },
+          {
+            "name": "WeekDay",
+            "dataType": "boolean",
+            "sourceColumn": "WeekDay"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Partition",
+            "dataView": "full",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = #\"SQL/ ;DW\",",
+                "    dbo_DimDate = Source{[Schema=\"dbo\",Item=\"DimDate\"]}[Data]",
+                "in",
+                "    dbo_DimDate"
+              ]
+            }
+          }
+        ],
+        "hierarchies": [
+          {
+            "name": "DateHierarchy_SWE",
+            "levels": [
+              {
+                "name": "MonthName_SWE",
+                "ordinal": 2,
+                "column": "MonthName_SWE"
+              },
+              {
+                "name": "DayOfWeekName_SWE",
+                "ordinal": 3,
+                "column": "DayOfWeekName_SWE"
+              },
+              {
+                "name": "QuarterName",
+                "ordinal": 1,
+                "column": "QuarterName"
+              },
+              {
+                "name": "Year",
+                "ordinal": 0,
+                "column": "Year"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "DimRoutes",
+        "columns": [
+          {
+            "name": "RouteID",
+            "dataType": "int64",
+            "sourceColumn": "RouteID"
+          },
+          {
+            "name": "ORIGIN_AIRPORT",
+            "dataType": "string",
+            "sourceColumn": "ORIGIN_AIRPORT"
+          },
+          {
+            "name": "DESTINATION_AIRPORT",
+            "dataType": "string",
+            "sourceColumn": "DESTINATION_AIRPORT"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Partition",
+            "dataView": "full",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = #\"SQL/ ;DW\",",
+                "    dbo_DimRoutes = Source{[Schema=\"dbo\",Item=\"DimRoutes\"]}[Data]",
+                "in",
+                "    dbo_DimRoutes"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "FactFlights",
+        "columns": [
+          {
+            "name": "FactFlightID",
+            "dataType": "int64",
+            "sourceColumn": "FactFlightID"
+          },
+          {
+            "name": "FlightDate",
+            "dataType": "int64",
+            "sourceColumn": "FlightDate"
+          },
+          {
+            "name": "AirlineID",
+            "dataType": "int64",
+            "sourceColumn": "AirlineID"
+          },
+          {
+            "name": "OriginAirportID",
+            "dataType": "int64",
+            "sourceColumn": "OriginAirportID"
+          },
+          {
+            "name": "DestinationAirportID",
+            "dataType": "int64",
+            "sourceColumn": "DestinationAirportID"
+          },
+          {
+            "name": "RouteID",
+            "dataType": "int64",
+            "sourceColumn": "RouteID"
+          },
+          {
+            "name": "AirlineCode",
+            "dataType": "string",
+            "sourceColumn": "AirlineCode"
+          },
+          {
+            "name": "FlightNumber",
+            "dataType": "int64",
+            "sourceColumn": "FlightNumber"
+          },
+          {
+            "name": "OriginAirport",
+            "dataType": "string",
+            "sourceColumn": "OriginAirport"
+          },
+          {
+            "name": "DestinationAirport",
+            "dataType": "string",
+            "sourceColumn": "DestinationAirport"
+          },
+          {
+            "name": "ScheduledDeparture",
+            "dataType": "string",
+            "sourceColumn": "ScheduledDeparture"
+          },
+          {
+            "name": "DepartureTime",
+            "dataType": "string",
+            "sourceColumn": "DepartureTime"
+          },
+          {
+            "name": "ScheduledArrival",
+            "dataType": "string",
+            "sourceColumn": "ScheduledArrival"
+          },
+          {
+            "name": "ArrivalTime",
+            "dataType": "string",
+            "sourceColumn": "ArrivalTime"
+          },
+          {
+            "name": "DepartureDelay",
+            "dataType": "int64",
+            "sourceColumn": "DepartureDelay"
+          },
+          {
+            "name": "ArrivalDelay",
+            "dataType": "int64",
+            "sourceColumn": "ArrivalDelay"
+          },
+          {
+            "name": "Distance",
+            "dataType": "int64",
+            "sourceColumn": "Distance"
+          },
+          {
+            "name": "Cancelled",
+            "dataType": "boolean",
+            "sourceColumn": "Cancelled"
+          },
+          {
+            "name": "CancellationReason",
+            "dataType": "string",
+            "sourceColumn": "CancellationReason"
+          },
+          {
+            "name": "AirSystemDelay",
+            "dataType": "int64",
+            "sourceColumn": "AirSystemDelay"
+          },
+          {
+            "name": "SecurityDelay",
+            "dataType": "int64",
+            "sourceColumn": "SecurityDelay"
+          },
+          {
+            "name": "AirlineDelay",
+            "dataType": "int64",
+            "sourceColumn": "AirlineDelay"
+          },
+          {
+            "name": "LateAircraftDelay",
+            "dataType": "int64",
+            "sourceColumn": "LateAircraftDelay"
+          },
+          {
+            "name": "WeatherDelay",
+            "dataType": "int64",
+            "sourceColumn": "WeatherDelay"
+          },
+          {
+            "name": "FlightIdentifier",
+            "dataType": "string",
+            "sourceColumn": "FlightIdentifier"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Partition",
+            "dataView": "full",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = #\"SQL/ ;DW\",",
+                "    dbo_FactFlights = Source{[Schema=\"dbo\",Item=\"FactFlights\"]}[Data]",
+                "in",
+                "    dbo_FactFlights"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "MaxArrivalDelayHours",
+            "expression": " MAX(FactFlights[ArrivalDelay])/60"
+          },
+          {
+            "name": "AvgArrivalDelayMinutes",
+            "expression": " AVERAGE(FactFlights[ArrivalDelay])"
+          },
+          {
+            "name": "DelayedFlightsCount",
+            "expression": [
+              "",
+              "CALCULATE (",
+              "    COUNTROWS ( FactFlights ),",
+              "    FILTER (",
+              "        FactFlights,",
+              "        FactFlights[ArrivalDelay] >0 && FactFlights[Cancelled] = FALSE",
+              "    )",
+              ")"
+            ]
+          },
+          {
+            "name": "OnTimeFlightsCount",
+            "expression": [
+              "",
+              "CALCULATE (",
+              "    COUNTROWS ( FactFlights ),",
+              "    FILTER (",
+              "        FactFlights,",
+              "        FactFlights[ArrivalDelay] = 0 && FactFlights[Cancelled] = FALSE",
+              "    )",
+              ")"
+            ]
+          },
+          {
+            "name": "FlightsOnTimePercentage",
+            "expression": [
+              "",
+              "DIVIDE (",
+              "    [OnTimeFlightsCount],",
+              "    CALCULATE (",
+              "        COUNT ( FactFlights[FactFlightID] ),",
+              "        FactFlights[Cancelled] = FALSE",
+              "    )",
+              ") * 100"
+            ]
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "name": "3136ca3c-8a53-4d39-847e-5cf4287b7f9d",
+        "fromTable": "FactFlights",
+        "fromColumn": "FlightDate",
+        "toTable": "DimDate",
+        "toColumn": "DateKey"
+      },
+      {
+        "name": "5cf4de5d-0ed6-4940-a1a5-bc45794af00a",
+        "fromTable": "FactFlights",
+        "fromColumn": "AirlineID",
+        "toTable": "DimAirlines",
+        "toColumn": "AirlineID"
+      },
+      {
+        "name": "926aea4b-78fd-478d-87c1-17174f3d5134",
+        "fromTable": "FactFlights",
+        "fromColumn": "RouteID",
+        "toTable": "DimRoutes",
+        "toColumn": "RouteID"
+      },
+      {
+        "name": "5541c3aa-da55-42e4-b815-ae36ce3d1427",
+        "fromTable": "FactFlights",
+        "fromColumn": "OriginAirportID",
+        "toTable": "DimAirports",
+        "toColumn": "AirportID"
+      },
+      {
+        "name": "a303c1a3-d6cf-43c8-ae02-667c163115d2",
+        "fromTable": "FactFlights",
+        "fromColumn": "DestinationAirportID",
+        "toTable": "DimAirports",
+        "toColumn": "AirportID",
+        "isActive": false
+      }
+    ],
+    "annotations": [
+      {
+        "name": "ClientCompatibilityLevel",
+        "value": "600"
+      }
+    ]
+  },
+  "id": "SemanticModel"
+}

@@ -1,0 +1,42 @@
+DEFINE
+    MEASURE 'FactFlights'[MaxArrivalDelayHours] =
+        MAX(FactFlights[ArrivalDelay])/60
+
+    MEASURE 'FactFlights'[AvgArrivalDelayMinutes] =
+        AVERAGE(FactFlights[ArrivalDelay])
+
+    MEASURE 'FactFlights'[DelayedFlightsCount] =
+        CALCULATE (
+            COUNTROWS ( FactFlights ),
+            FILTER (
+                FactFlights,
+                FactFlights[ArrivalDelay] >0 && FactFlights[Cancelled] = FALSE
+            )
+        )
+
+    MEASURE 'FactFlights'[OnTimeFlightsCount] =
+        CALCULATE (
+            COUNTROWS ( FactFlights ),
+            FILTER (
+                FactFlights,
+                FactFlights[ArrivalDelay] = 0 && FactFlights[Cancelled] = FALSE
+            )
+        )
+
+    MEASURE 'FactFlights'[FlightsOnTimePercentage] =
+        DIVIDE (
+            [OnTimeFlightsCount],
+            CALCULATE (
+                COUNT ( FactFlights[FactFlightID] ),
+                FactFlights[Cancelled] = FALSE
+            )
+        ) * 100
+
+EVALUATE
+ROW (
+    "MaxArrivalDelayHours", [MaxArrivalDelayHours],
+    "AvgArrivalDelayMinutes", [AvgArrivalDelayMinutes],
+    "DelayedFlightsCount", [DelayedFlightsCount],
+    "OnTimeFlightsCount", [OnTimeFlightsCount],
+    "FlightsOnTimePercentage", [FlightsOnTimePercentage]
+)
