@@ -95,6 +95,58 @@ flowchart TD
 
 The T-SQL from all 33 Execute SQL tasks, plus the lookup queries in the data flow, is extracted into [`sql/`](sql/) for reading directly on GitHub. The [SQL index](docs/sql-tasks.md) links each task to its file. The original Swedish code comments are retained.
 
+### SSIS implementation
+
+The original SSIS implementation separates ingestion, cleansing and warehouse loading into individually orchestrated packages. The screenshots below show the package designer, with the original Swedish annotations retained, in ETL execution order.
+
+> [!NOTE]
+> The package-designer screenshots show the current design-time view of the archived packages and do not document a new execution. The [historical execution evidence](#03--data-warehouse-loading) is from the original 2025 project run.
+
+<details>
+<summary>ETL orchestration and raw data ingestion</summary>
+
+**00 — Orchestration**
+
+![SSIS orchestrator linking the three packages](docs/screenshots/ssis-orchestrator.webp)
+
+The master package runs ingestion, staging and warehouse loading in sequence.
+
+**01 — Raw ingestion**
+
+![Raw ingestion control flow for airports, airlines and flights](docs/screenshots/ssis-raw-import.webp)
+
+The package creates source tables, truncates the previous contents and loads the three flat-file sources. The raw import screenshot shows validation icons because the original connections or input files are unavailable locally.
+
+</details>
+
+#### 02 — Transformation and staging
+
+![SSIS Fill Flights data flow showing sorting, date and time formatting, IATA code validation and staging](docs/screenshots/ssis-fill-flights.webp)
+
+The data flow sorts flight records, prepares date keys and time fields, handles invalid or missing airline and airport codes, validates cancellation reasons, converts column types and normalises missing delay values before loading the staging area.
+
+<details>
+<summary>Staging package control flow</summary>
+
+![Staging package control flow, including route generation](docs/screenshots/ssis-staging.webp)
+
+</details>
+
+#### 03 — Data warehouse loading
+
+![Data warehouse loading control flow showing the airport, airline, route and date dimensions and the flight fact table](docs/screenshots/ssis-load-warehouse.webp)
+
+The package creates and loads dimensions before the flight fact table, adds unknown dimension members and corrects missing airport coordinates. The original implementation uses a truncate-and-reload approach.
+
+<details>
+<summary>Historical execution evidence (2025)</summary>
+
+![Historical successful SSIS execution showing more than 5.8 million processed flight records](docs/screenshots/ssis-historical-execution.webp)
+
+Captured during the original project execution; the current design-time screenshots do not document a new run.
+
+</details>
+
 ### SSAS Tabular semantic model
 
 ![Original SSAS Tabular model showing FactFlights and four dimensions](docs/screenshots/model.png)
@@ -176,7 +228,13 @@ flight-data-warehouse/
     ├── tech-stack.svg
     └── screenshots/
         ├── model.png
-        └── fact-flights.png
+        ├── fact-flights.png
+        ├── ssis-orchestrator.webp
+        ├── ssis-raw-import.webp
+        ├── ssis-fill-flights.webp
+        ├── ssis-staging.webp
+        ├── ssis-load-warehouse.webp
+        └── ssis-historical-execution.webp
 ```
 
 ### Extracted source code
@@ -239,6 +297,12 @@ Jag byggde ett datalager för analys av flygförseningar under 2015. Tre CSV-fil
 - Dimensionell modell för datum, flygbolag, flygplatser och rutter.
 - Uppslagning av dimensionsnycklar med ett okänt värde som reserv vid utebliven matchning.
 - SSAS Tabular med fem DAX-mått samt datum- och flygplatshierarkier.
+
+### SSIS-implementation
+
+Skärmbilderna visar paketdesignern i exekveringsordning: orkestrering, råinläsning, transformering och staging samt laddning till datalagret. Dataflödet för att fylla flygdata visas i sin helhet; övriga skärmbilder ligger i fällbara avsnitt. Se [SSIS-implementation](#ssis-implementation).
+
+Skärmbilderna från designern visar den arkiverade utformningen och dokumenterar ingen ny körning. Den historiska körningen från 2025, med över 5,8 miljoner behandlade flygposter, visas separat under [Historical execution evidence](#03--data-warehouse-loading).
 
 ### Arkitektur och resultat
 
